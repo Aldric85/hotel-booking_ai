@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roam & Rest — Hotel Booking</title>
+  <meta name="description" content="A sleek, fast hotel booking website for tourists. Search, filter, and book with an elegant UI." />
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <style>
+    :root{
+      --bg:#0b1020;         /* Deep navy */
+      --card:#11162a;       /* Card surface */
+      --muted:#8a93a6;      /* Muted text */
+      --text:#f1f5ff;       /* Primary text */
+      --brand:#61dafb;      /* Accent */
+      --brand-2:#7c5cff;    /* Secondary accent */
+      --ok:#22c55e;         /* Success */
+      --warn:#f59e0b;       /* Warning */
+      --err:#ef4444;        /* Error */
+      --ring: 0 0 0 3px rgba(124,92,255,.35);
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji"; 
+      background: radial-gradient(1200px 800px at 80% -10%, #1a2150 0%, transparent 60%) , var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1200px; margin-inline:auto; padding:24px}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.2) blur(8px);
+      background: linear-gradient(180deg, rgba(11,16,32,.85), rgba(11,16,32,.35));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{display:flex; align-items:center; gap:16px; justify-content:space-between; padding:12px 24px}
+    .logo{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.5px}
+    .logo-badge{width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow:var(--shadow); display:grid; place-items:center}
+    .logo-badge svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+    .nav-actions{display:flex; gap:10px; align-items:center}
+    .btn{appearance:none; border:0; padding:10px 14px; border-radius:12px; color:#0b1020; background:var(--text); font-weight:700; cursor:pointer; transition:.2s ease; box-shadow:0 8px 18px rgba(0,0,0,.25)}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-ghost{background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.12)}
+
+    /* Hero */
+    .hero{padding:36px 24px 10px}
+    .hero-inner{max-width:1100px; margin:0 auto; display:grid; gap:18px}
+    .headline{font-size:clamp(30px, 4vw, 48px); font-weight:900; letter-spacing:.2px}
+    .sub{font-size:clamp(14px, 2vw, 18px); color:var(--muted)}
+
+    /* Search bar */
+    .search{margin-top:12px; background:linear-gradient(180deg, rgba(16,22,46,.8), rgba(16,22,46,.6)); border:1px solid rgba(255,255,255,.08); padding:14px; border-radius:20px; display:grid; gap:10px; box-shadow:var(--shadow)}
+    .search-grid{display:grid; grid-template-columns:1.2fr repeat(3, .9fr) .8fr .6fr; gap:10px}
+    .field{display:flex; flex-direction:column; gap:6px}
+    label{font-size:12px; color:#c6cff5; text-transform:uppercase; letter-spacing:.12em}
+    input, select{width:100%; background:#0e1430; border:1px solid rgba(255,255,255,.1); padding:12px 12px; color:var(--text); border-radius:12px; outline:none; transition:.2s}
+    input:focus, select:focus{box-shadow:var(--ring); border-color:transparent}
+    .search .btn{height:46px; border-radius:14px}
+    .chips{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{font-size:12px; padding:6px 10px; border:1px solid rgba(255,255,255,.12); border-radius:999px; color:#cbd5ff; cursor:pointer}
+    .chip.active{background:linear-gradient(135deg, var(--brand-2), var(--brand)); color:#071023; border-color:transparent}
+
+    /* Layout */
+    .layout{display:grid; grid-template-columns:280px 1fr; gap:18px; margin-top:18px}
+
+    /* Sidebar */
+    .card{background:var(--card); border:1px solid rgba(255,255,255,.07); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+    .sidebar .section{display:grid; gap:10px}
+    .range{display:flex; align-items:center; gap:10px}
+    input[type="range"]{width:100%}
+
+    /* Grid */
+    .grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px}
+    .hotel{display:grid; grid-template-rows:160px auto; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,.08); background:linear-gradient(180deg,#121839,#0f1431)}
+    .hotel .cover{position:relative; overflow:hidden}
+    .hotel img{width:100%; height:100%; object-fit:cover; display:block; filter:saturate(1.1)}
+    .badge{position:absolute; top:10px; left:10px; background:rgba(0,0,0,.55); color:white; font-size:12px; padding:6px 10px; border-radius:999px; backdrop-filter:blur(4px)}
+    .fav{position:absolute; top:10px; right:10px; width:36px; height:36px; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.45); display:grid; place-items:center; cursor:pointer}
+    .fav.active{background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#0b1020}
+    .hotel .body{padding:14px; display:grid; gap:10px}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .title{font-weight:800; font-size:18px}
+    .rating{display:flex; align-items:center; gap:8px; font-weight:700}
+    .muted{color:var(--muted)}
+    .pill{font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.12); color:#cbd5ff}
+    .amen{display:flex; gap:8px; flex-wrap:wrap}
+
+    /* Modal */
+    dialog{border:0; border-radius:20px; padding:0; background:transparent}
+    .modal{width:min(560px, 92vw); background:var(--card); border:1px solid rgba(255,255,255,.08); border-radius:20px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,.5)}
+    .modal-header{display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid rgba(255,255,255,.08)}
+    .modal-body{padding:18px; display:grid; gap:12px}
+    .modal-actions{display:flex; justify-content:flex-end; gap:10px; padding:14px 18px; border-top:1px solid rgba(255,255,255,.08)}
+
+    /* Footer */
+    footer{margin:40px 0 20px; text-align:center; color:var(--muted)}
+
+    /* Toast */
+    .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#0f1536; border:1px solid rgba(255,255,255,.12); color:var(--text); padding:12px 16px; border-radius:12px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.25s}
+    .toast.show{opacity:1; pointer-events:auto}
+
+    /* Responsive */
+    @media (max-width: 1100px){
+      .grid{grid-template-columns:repeat(2, minmax(0,1fr));}
+      .search-grid{grid-template-columns:1.2fr repeat(2, 1fr) .8fr;}
+      .layout{grid-template-columns:1fr;}
+    }
+    @media (max-width: 720px){
+      .grid{grid-template-columns:1fr}
+      .search-grid{grid-template-columns:1fr 1fr;}
+      .nav{padding:10px 16px}
+      .search{padding:12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav container">
+      <div class="logo">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 11c0-4.418 3.582-8 8-8h2a8 8 0 1 1-4 14.93V21l-3-2v-2.07A7.98 7.98 0 0 1 3 11Z" stroke="white" stroke-width="2"/>
+          </svg>
+        </span>
+        <span>Roam&nbsp;&amp;&nbsp;Rest</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-ghost btn" id="btnFavorites">Favorites</button>
+        <button class="btn" id="btnLogin">Sign in</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 class="headline">Find stays you’ll actually love.</h1>
+      <p class="sub">Search top-rated hotels, compare prices, filter amenities, and book in seconds. Optimized for speed and accessibility.</p>
+
+      <div class="search" role="search" aria-label="Hotel search">
+        <div class="search-grid">
+          <div class="field">
+            <label for="q">Location</label>
+            <input id="q" type="text" placeholder="e.g. Nairobi, Mombasa, Diani Beach" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="checkin">Check-in</label>
+            <input id="checkin" type="date" />
+          </div>
+          <div class="field">
+            <label for="checkout">Check-out</label>
+            <input id="checkout" type="date" />
+          </div>
+          <div class="field">
+            <label for="guests">Guests</label>
+            <select id="guests">
+              <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort">Sort</label>
+            <select id="sort">
+              <option value="relevance">Relevance</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating-desc">Rating: High to Low</option>
+            </select>
+          </div>
+          <div class="field" style="align-self:end">
+            <button id="searchBtn" class="btn" aria-label="Search hotels">Search</button>
+          </div>
+        </div>
+        <div class="chips" id="quickChips" aria-label="Quick locations"></div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="sidebar card">
+        <div class="section">
+          <h3 style="margin:0">Filters</h3>
+          <div class="range"><span>Max price: <strong id="priceLabel">$350</strong></span></div>
+          <input type="range" id="priceRange" min="40" max="500" value="350" />
+          <div class="range"><span>Min rating: <strong id="ratingLabel">4.0★</strong></span></div>
+          <input type="range" id="ratingRange" step="0.1" min="2" max="5" value="4" />
+          <div>
+            <label style="display:block; margin:10px 0 6px">Amenities</label>
+            <div class="amen" id="amenitiesBox"></div>
+          </div>
+          <button class="btn-ghost btn" id="clearFilters">Clear filters</button>
+        </div>
+      </aside>
+
+      <section>
+        <div class="row" style="margin:0 0 10px">
+          <div class="muted" id="resultInfo">Loading hotels…</div>
+          <div>
+            <button class="btn-ghost btn" id="btnMap">Map view</button>
+          </div>
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+    </section>
+
+    <footer>
+      <p>© <span id="year"></span> Roam &amp; Rest. Built for speed. No trackers.</p>
+    </footer>
+  </main>
+
+  <!-- Booking Modal -->
+  <dialog id="bookingDialog">
+    <div class="modal" role="dialog" aria-labelledby="bookingTitle">
+      <div class="modal-header">
+        <strong id="bookingTitle">Complete your booking</strong>
+        <button class="btn-ghost btn" id="closeDialog" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body">
+        <form id="bookingForm">
+          <div class="field">
+            <label for="fullName">Full name</label>
+            <input id="fullName" required placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" required placeholder="+254…" />
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1">
+              <label for="bCheckin">Check-in</label>
+              <input id="bCheckin" type="date" required />
+            </div>
+            <div class="field" style="flex:1">
+              <label for="bCheckout">Check-out</label>
+              <input id="bCheckout" type="date" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="special">Special requests</label>
+            <input id="special" placeholder="Optional" />
+          </div>
+          <input type="hidden" id="selectedHotelId" />
+        </form>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost btn" id="cancelBooking">Cancel</button>
+        <button class="btn" id="confirmBooking">Confirm booking</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // --- Mock database ---
+    const HOTELS = [
+      {id:1, name:"Savanna Grand Nairobi", city:"Nairobi", country:"Kenya", rating:4.7, price:145, nights:1, 
+       amenities:["wifi","pool","gym","spa","parking"],
+       image:"https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?q=80&w=1600&auto=format&fit=crop"},
+      {id:2, name:"Ocean Pearl Diani", city:"Diani Beach", country:"Kenya", rating:4.8, price:220, nights:1,
+       amenities:["wifi","beach","breakfast","spa","bar"],
+       image:"https://images.unsplash.com/photo-1501117716987-c8e2a3a67af8?q=80&w=1600&auto=format&fit=crop"},
+      {id:3, name:"Mombasa Old Town Boutique", city:"Mombasa", country:"Kenya", rating:4.5, price:110, nights:1,
+       amenities:["wifi","breakfast","ac","parking"],
+       image:"https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1600&auto=format&fit=crop"},
+      {id:4, name:"Serengeti View Lodge", city:"Arusha", country:"Tanzania", rating:4.9, price:310, nights:1,
+       amenities:["wifi","tour","pool","breakfast","bar"],
+       image:"https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1600&auto=format&fit=crop"},
+      {id:5, name:"Kilimanjaro Peaks Hotel", city:"Moshi", country:"Tanzania", rating:4.3, price:85, nights:1,
+       amenities:["wifi","breakfast","gym"],
+       image:"https://images.unsplash.com/photo-1461770354136-8f58567b617a?q=80&w=1600&auto=format&fit=crop"},
+      {id:6, name:"Lamu Sands Retreat", city:"Lamu", country:"Kenya", rating:4.6, price:190, nights:1,
+       amenities:["wifi","beach","breakfast","spa"],
+       image:"https://images.unsplash.com/photo-1519823551278-64ac92734fb1?q=80&w=1600&auto=format&fit=crop"},
+      {id:7, name:"Zanzibar Stone Town Inn", city:"Zanzibar", country:"Tanzania", rating:4.4, price:130, nights:1,
+       amenities:["wifi","ac","breakfast","tour"],
+       image:"https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1600&auto=format&fit=crop"},
+      {id:8, name:"Naivasha Lake House", city:"Naivasha", country:"Kenya", rating:4.2, price:95, nights:1,
+       amenities:["wifi","parking","breakfast","lake"],
+       image:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1600&auto=format&fit=crop"},
+      {id:9, name:"Masai Mara Safari Camp", city:"Narok", country:"Kenya", rating:4.9, price:380, nights:1,
+       amenities:["wifi","tour","breakfast","bar"],
+       image:"https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop"}
+    ];
+
+    const AMENITIES = [
+      {key:"wifi", label:"Free Wi‑Fi"},
+      {key:"breakfast", label:"Breakfast"},
+      {key:"pool", label:"Pool"},
+      {key:"gym", label:"Gym"},
+      {key:"spa", label:"Spa"},
+      {key:"bar", label:"Bar"},
+      {key:"parking", label:"Parking"},
+      {key:"ac", label:"A/C"},
+      {key:"beach", label:"Beach"},
+      {key:"tour", label:"Tours"},
+      {key:"lake", label:"Lake View"}
+    ];
+
+    // --- State ---
+    const state = {
+      q:"",
+      dates:{in:"", out:""},
+      guests:2,
+      sort:"relevance",
+      maxPrice:350,
+      minRating:4,
+      amenFilter:new Set(),
+      favorites:new Set(JSON.parse(localStorage.getItem("favorites")||"[]"))
+    };
+
+    // --- Utils ---
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    const showToast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); };
+
+    const cities = [...new Set(HOTELS.map(h=>h.city))];
+
+    // --- Init UI ---
+    function init(){
+      $('#year').textContent = new Date().getFullYear();
+      // Quick chips
+      const chips = $('#quickChips');
+      cities.slice(0,6).forEach((c,i)=>{
+        const el = document.createElement('button');
+        el.className = 'chip' + (i===0 ? ' active':'' );
+        el.textContent = c;
+        el.addEventListener('click',()=>{
+          $$('.chip').forEach(ch=>ch.classList.remove('active'));
+          el.classList.add('active');
+          $('#q').value = c;
+          state.q = c; render();
+          localStorage.setItem('lastCity', c);
+        });
+        chips.appendChild(el);
+      });
+      // Last city
+      const lastCity = localStorage.getItem('lastCity');
+      if(lastCity){ $('#q').value = lastCity; state.q = lastCity; $$('.chip').forEach(ch=>{ if(ch.textContent===lastCity) ch.classList.add('active');}); }
+
+      // Amenities
+      const box = $('#amenitiesBox');
+      AMENITIES.forEach(a=>{
+        const b = document.createElement('button');
+        b.type='button'; b.className='pill'; b.textContent = a.label; b.setAttribute('data-key', a.key);
+        b.addEventListener('click',()=>{ 
+          const active = b.classList.toggle('active');
+          if(active) state.amenFilter.add(a.key); else state.amenFilter.delete(a.key);
+          render();
+        });
+        box.appendChild(b);
+      });
+
+      // Inputs
+      $('#checkin').addEventListener('change', e=>{ state.dates.in = e.target.value; });
+      $('#checkout').addEventListener('change', e=>{ state.dates.out = e.target.value; });
+      $('#guests').addEventListener('change', e=>{ state.guests = e.target.value; render(); });
+      $('#sort').addEventListener('change', e=>{ state.sort = e.target.value; render(); });
+      $('#searchBtn').addEventListener('click', ()=>{ state.q = $('#q').value.trim(); render(); });
+
+      $('#priceRange').addEventListener('input', e=>{ state.maxPrice = +e.target.value; $('#priceLabel').textContent = `$${state.maxPrice}`; render(); });
+      $('#ratingRange').addEventListener('input', e=>{ state.minRating = +e.target.value; $('#ratingLabel').textContent = `${state.minRating.toFixed(1)}★`; render(); });
+      $('#clearFilters').addEventListener('click', ()=>{ state.maxPrice=350; state.minRating=4; state.amenFilter.clear(); $('#priceRange').value=350; $('#ratingRange').value=4; $('#priceLabel').textContent='$350'; $('#ratingLabel').textContent='4.0★'; $$('#amenitiesBox .pill').forEach(p=>p.classList.remove('active')); render(); });
+
+      // Dialog controls
+      $('#closeDialog').addEventListener('click', ()=>$('#bookingDialog').close());
+      $('#cancelBooking').addEventListener('click', ()=>$('#bookingDialog').close());
+      $('#confirmBooking').addEventListener('click', onConfirmBooking);
+
+      // Map placeholder
+      $('#btnMap').addEventListener('click', ()=> showToast('Map view is a placeholder in this demo. Integrate Google Maps or Leaflet.'));
+
+      // Sign in placeholder
+      $('#btnLogin').addEventListener('click', ()=> showToast('Auth not wired in this demo. Hook up Firebase/Auth0 or your backend.'));
+
+      // Favorites panel
+      $('#btnFavorites').addEventListener('click', ()=>{
+        const favs = HOTELS.filter(h=>state.favorites.has(h.id));
+        if(!favs.length) return showToast('No favorites yet. Tap the heart on any hotel.');
+        $('#grid').scrollIntoView({behavior:'smooth', block:'start'});
+        render(favs);
+      });
+
+      render();
+    }
+
+    function filteredHotels(source=HOTELS){
+      let res = source.filter(h=>
+        (!state.q || `${h.name} ${h.city} ${h.country}`.toLowerCase().includes(state.q.toLowerCase())) &&
+        h.price <= state.maxPrice &&
+        h.rating >= state.minRating &&
+        (state.amenFilter.size===0 || [...state.amenFilter].every(a=>h.amenities.includes(a)))
+      );
+
+      switch(state.sort){
+        case 'price-asc': res.sort((a,b)=>a.price-b.price); break;
+        case 'price-desc': res.sort((a,b)=>b.price-a.price); break;
+        case 'rating-desc': res.sort((a,b)=>b.rating-a.rating); break;
+        default: res.sort((a,b)=>b.rating - a.rating * 0.1); // pseudo relevance
+      }
+      return res;
+    }
+
+    function render(customList){
+      const list = customList || filteredHotels();
+      const grid = $('#grid'); grid.innerHTML='';
+      $('#resultInfo').textContent = `${list.length} ${list.length===1?'result':'results'} — max $${state.maxPrice}, min ${state.minRating.toFixed(1)}★`;
+
+      if(!list.length){
+        const empty = document.createElement('div');
+        empty.className='card';
+        empty.innerHTML = `<strong>No matches.</strong><p class="muted">Try widening your filters or clearing amenities.</p>`;
+        grid.appendChild(empty); return;
+      }
+
+      list.forEach(h=>{
+        const card = document.createElement('article');
+        card.className='hotel'; card.setAttribute('aria-label', h.name);
+        card.innerHTML = `
+          <div class="cover">
+            <img loading="lazy" src="${h.image}" alt="${h.name} photo"/>
+            <div class="badge">${h.city}, ${h.country}</div>
+            <button class="fav ${state.favorites.has(h.id)?'active':''}" data-id="${h.id}" aria-label="Favorite">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-7-4.35-9.33-8.76C1.21 9.8 2.7 6.5 5.85 6.06A5.01 5.01 0 0 1 12 8.67 5 5 0 0 1 18.15 6.06c3.15.44 4.64 3.74 3.18 6.18C19 16.65 12 21 12 21Z"/></svg>
+            </button>
+          </div>
+          <div class="body">
+            <div class="row">
+              <div class="title">${h.name}</div>
+              <div class="rating" title="Guest rating">
+                <span>${h.rating.toFixed(1)}★</span>
+              </div>
+            </div>
+            <div class="muted">From <strong>$${h.price}</strong> / night</div>
+            <div class="amen">${h.amenities.slice(0,4).map(a=>`<span class="pill">${labelForAmenity(a)}</span>`).join('')}</div>
+            <div class="row">
+              <button class="btn-ghost btn" data-id="${h.id}" data-action="details">Details</button>
+              <button class="btn" data-id="${h.id}" data-action="book">Book now</button>
+            </div>
+          </div>
+        `;
+        // Fav
+        card.querySelector('.fav').addEventListener('click', (e)=>{
+          const id = +e.currentTarget.getAttribute('data-id');
+          if(state.favorites.has(id)) state.favorites.delete(id); else state.favorites.add(id);
+          localStorage.setItem('favorites', JSON.stringify([...state.favorites]));
+          e.currentTarget.classList.toggle('active');
+          showToast(state.favorites.has(id)?'Added to favorites':'Removed from favorites');
+        });
+        // Buttons
+        card.querySelector('[data-action="book"]').addEventListener('click', ()=> openBooking(h));
+        card.querySelector('[data-action="details"]').addEventListener('click', ()=> showToast('Details modal not wired in this demo.'));
+        grid.appendChild(card);
+      });
+    }
+
+    function labelForAmenity(key){
+      return (AMENITIES.find(a=>a.key===key)||{label:key}).label;
+    }
+
+    // --- Booking ---
+    function openBooking(h){
+      $('#selectedHotelId').value = h.id;
+      $('#bookingTitle').textContent = `Book: ${h.name}`;
+      // Prefill dates
+      $('#bCheckin').value = $('#checkin').value || new Date().toISOString().slice(0,10);
+      const next = new Date(); next.setDate(next.getDate()+1);
+      $('#bCheckout').value = $('#checkout').value || next.toISOString().slice(0,10);
+      $('#bookingDialog').showModal();
+    }
+
+    function onConfirmBooking(){
+      const f = $('#bookingForm');
+      if(!f.reportValidity()) return;
+      const inDate = new Date($('#bCheckin').value);
+      const outDate = new Date($('#bCheckout').value);
+      if(outDate <= inDate){ showToast('Check-out must be after check-in.'); return; }
+      const nights = Math.ceil((outDate - inDate)/(1000*60*60*24));
+      const hotel = HOTELS.find(h=>h.id == $('#selectedHotelId').value);
+      const total = nights * hotel.price;
+      $('#bookingDialog').close();
+      showToast(`Booked ${hotel.name} for ${nights} night(s). Total: $${total}. Confirmation sent to ${$('#email').value}.`);
+      // Persist a lightweight reservation record locally
+      const bookings = JSON.parse(localStorage.getItem('bookings')||'[]');
+      bookings.push({hotelId:hotel.id, name:$('#fullName').value, email:$('#email').value, phone:$('#phone').value, in:$('#bCheckin').value, out:$('#bCheckout').value, total});
+      localStorage.setItem('bookings', JSON.stringify(bookings));
+    }
+
+    // --- Accessibility niceties ---
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ $('#bookingDialog')?.close(); }});
+
+    // --- Kickoff ---
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
